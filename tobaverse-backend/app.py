@@ -44,8 +44,7 @@ embedding_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
 )
 chroma_client = chromadb.PersistentClient(path=DB_PATH)
 collection = chroma_client.get_collection(
-    name=COLLECTION_NAME,
-    embedding_function=embedding_fn
+    name=COLLECTION_NAME, embedding_function=embedding_fn
 )
 
 # ------------------------------------------------------------------
@@ -95,11 +94,25 @@ def deteksi_sapaan(pesan_user: str) -> bool:
     """Cek apakah pesan cuma sapaan/basa-basi, bukan pertanyaan data.
     Kalau iya, jawab langsung tanpa proses RAG (lebih cepat & tidak
     ambil context yang tidak relevan)."""
-    sapaan_list = ["halo", "hai", "hi", "hello", "kamu siapa", "siapa kamu",
-                   "selamat pagi", "selamat siang", "selamat malam", "horas"]
+    sapaan_list = [
+        "halo",
+        "hai",
+        "hi",
+        "hello",
+        "kamu siapa",
+        "siapa kamu",
+        "selamat pagi",
+        "selamat siang",
+        "selamat malam",
+        "horas",
+    ]
     pesan_lower = pesan_user.lower().strip()
-    return any(pesan_lower == s or pesan_lower.startswith(s + " ") or pesan_lower.startswith(s + "!")
-               for s in sapaan_list)
+    return any(
+        pesan_lower == s
+        or pesan_lower.startswith(s + " ")
+        or pesan_lower.startswith(s + "!")
+        for s in sapaan_list
+    )
 
 
 # ------------------------------------------------------------------
@@ -111,16 +124,59 @@ def deteksi_sapaan(pesan_user: str) -> bool:
 # tidak cocok kata kunci manapun, tidak difilter (cari di semua sheet).
 # ------------------------------------------------------------------
 KATEGORI_KEYWORDS = {
-    "wisata-metadata": ["wisata", "destinasi", "objek wisata", "pantai",
-                        "air terjun", "bukit", "healing", "foto", "geosite"],
-    "hotel-metadata": ["hotel", "penginapan", "nginap", "menginap", "homestay",
-                       "villa", "resort", "kamar"],
-    "resto-metadata,kuliner": ["makan", "resto", "restoran", "warung", "kafe",
-                               "cafe", "kuliner", "kuliner khas"],
-    "transportasi": ["transportasi", "kapal", "pesawat", "angkot", "penyeberangan",
-                     "menyeberang", "nyebrang", "bandara", "pelabuhan"],
-    "Artikel Danau Toba": ["budaya", "tradisi", "sejarah", "adat", "cerita",
-                          "kisah", "asal usul", "legenda", "batak"],
+    "wisata-metadata": [
+        "wisata",
+        "destinasi",
+        "objek wisata",
+        "pantai",
+        "air terjun",
+        "bukit",
+        "healing",
+        "foto",
+        "geosite",
+    ],
+    "hotel-metadata": [
+        "hotel",
+        "penginapan",
+        "nginap",
+        "menginap",
+        "homestay",
+        "villa",
+        "resort",
+        "kamar",
+    ],
+    "resto-metadata,kuliner": [
+        "makan",
+        "resto",
+        "restoran",
+        "warung",
+        "kafe",
+        "cafe",
+        "kuliner",
+        "kuliner khas",
+    ],
+    "transportasi": [
+        "transportasi",
+        "kapal",
+        "pesawat",
+        "angkot",
+        "penyeberangan",
+        "menyeberang",
+        "nyebrang",
+        "bandara",
+        "pelabuhan",
+    ],
+    "Artikel Danau Toba": [
+        "budaya",
+        "tradisi",
+        "sejarah",
+        "adat",
+        "cerita",
+        "kisah",
+        "asal usul",
+        "legenda",
+        "batak",
+    ],
 }
 
 
@@ -144,19 +200,95 @@ def deteksi_bahasa(pesan_user: str, history=None) -> str:
                     texts.append(content)
 
     english_words = {
-        "i", "me", "my", "myself", "want", "would", "like", "from", "to", "the",
-        "and", "for", "please", "recommend", "recommendation", "visit", "lake",
-        "toba", "hotel", "restaurant", "budget", "trip", "travel", "destination",
-        "place", "stay", "with", "hello", "hi", "thanks", "thank", "you", "your",
-        "is", "are", "can", "could", "need", "go", "around", "near", "best", "quiet",
-        "healing", "day", "weekend", "family", "solo", "couple", "friend", "friends"
+        "i",
+        "me",
+        "my",
+        "myself",
+        "want",
+        "would",
+        "like",
+        "from",
+        "to",
+        "the",
+        "and",
+        "for",
+        "please",
+        "recommend",
+        "recommendation",
+        "visit",
+        "lake",
+        "toba",
+        "hotel",
+        "restaurant",
+        "budget",
+        "trip",
+        "travel",
+        "destination",
+        "place",
+        "stay",
+        "with",
+        "hello",
+        "hi",
+        "thanks",
+        "thank",
+        "you",
+        "your",
+        "is",
+        "are",
+        "can",
+        "could",
+        "need",
+        "go",
+        "around",
+        "near",
+        "best",
+        "quiet",
+        "healing",
+        "day",
+        "weekend",
+        "family",
+        "solo",
+        "couple",
+        "friend",
+        "friends",
     }
     indonesian_words = {
-        "saya", "aku", "ingin", "mau", "ke", "di", "dari", "dan", "atau", "yang",
-        "untuk", "tolong", "rekomendasi", "wisata", "liburan", "danau", "toba",
-        "hotel", "restoran", "budget", "tempat", "pantai", "healing", "jalan",
-        "hari", "pulang", "kamu", "kami", "mereka", "baik", "terbaik", "dekat",
-        "sebelum", "setelah", "cocok", "suka"
+        "saya",
+        "aku",
+        "ingin",
+        "mau",
+        "ke",
+        "di",
+        "dari",
+        "dan",
+        "atau",
+        "yang",
+        "untuk",
+        "tolong",
+        "rekomendasi",
+        "wisata",
+        "liburan",
+        "danau",
+        "toba",
+        "hotel",
+        "restoran",
+        "budget",
+        "tempat",
+        "pantai",
+        "healing",
+        "jalan",
+        "hari",
+        "pulang",
+        "kamu",
+        "kami",
+        "mereka",
+        "baik",
+        "terbaik",
+        "dekat",
+        "sebelum",
+        "setelah",
+        "cocok",
+        "suka",
     }
 
     english_score = 0
@@ -166,7 +298,9 @@ def deteksi_bahasa(pesan_user: str, history=None) -> str:
         lower_text = text.lower().strip()
         if not lower_text:
             continue
-        words = set(lower_text.replace("?", " ").replace("!", " ").replace(",", " ").split())
+        words = set(
+            lower_text.replace("?", " ").replace("!", " ").replace(",", " ").split()
+        )
         english_score += sum(1 for word in words if word in english_words)
         indonesian_score += sum(1 for word in words if word in indonesian_words)
 
@@ -212,19 +346,23 @@ def is_transform_request(message: str) -> bool:
 def chat():
     data = request.get_json()
     user_message = data.get("message", "").strip()
-    history = data.get("history", [])  # daftar {"role": "user"/"assistant", "content": "..."}
+    history = data.get(
+        "history", []
+    )  # daftar {"role": "user"/"assistant", "content": "..."}
 
     if not user_message:
         return jsonify({"error": "Pesan tidak boleh kosong"}), 400
 
     # 0. Kalau cuma sapaan/basa-basi, jawab langsung tanpa RAG
     if deteksi_sapaan(user_message):
-        return jsonify({
-            "jawaban": "Horas! Selamat datang di TobaVerse. Aku siap bantu kamu "
-                       "menemukan destinasi wisata, kuliner, penginapan, atau "
-                       "transportasi di sekitar Danau Toba. Mau tanya apa dulu?",
-            "sumber": []
-        })
+        return jsonify(
+            {
+                "jawaban": "Horas! Selamat datang di TobaVerse. Aku siap bantu kamu "
+                "menemukan destinasi wisata, kuliner, penginapan, atau "
+                "transportasi di sekitar Danau Toba. Mau tanya apa dulu?",
+                "sumber": [],
+            }
+        )
 
     if is_transform_request(user_message):
         last_assistant_reply = ""
@@ -234,19 +372,26 @@ def chat():
                 break
 
         if not last_assistant_reply:
-            return jsonify({
-                "jawaban": "Saya belum punya jawaban sebelumnya untuk diterjemahkan. Silakan tanyakan rekomendasinya dulu.",
-                "sumber": []
-            })
+            return jsonify(
+                {
+                    "jawaban": "Saya belum punya jawaban sebelumnya untuk diterjemahkan. Silakan tanyakan rekomendasinya dulu.",
+                    "sumber": [],
+                }
+            )
 
-        if any(term in user_message.lower() for term in ["english", "bahasa inggris", "translate to english", "in english", "explain in english"]):
-            instruction = (
-                "Translate the following response to English. Preserve all place names, prices, numbers, ratings, recommendations, and reasoning exactly. Do not add new facts or change the meaning."
-            )
+        if any(
+            term in user_message.lower()
+            for term in [
+                "english",
+                "bahasa inggris",
+                "translate to english",
+                "in english",
+                "explain in english",
+            ]
+        ):
+            instruction = "Translate the following response to English. Preserve all place names, prices, numbers, ratings, recommendations, and reasoning exactly. Do not add new facts or change the meaning."
         else:
-            instruction = (
-                "Terjemahkan teks berikut ke Bahasa Indonesia. Jaga nama tempat, harga, angka, rating, rekomendasi, dan alasan tetap sama; ubah hanya bahasanya."
-            )
+            instruction = "Terjemahkan teks berikut ke Bahasa Indonesia. Jaga nama tempat, harga, angka, rating, rekomendasi, dan alasan tetap sama; ubah hanya bahasanya."
 
         try:
             response = groq_client.chat.completions.create(
@@ -255,12 +400,22 @@ def chat():
                 temperature=0.2,
                 messages=[
                     {"role": "system", "content": TRANSFORM_SYSTEM_PROMPT},
-                    {"role": "user", "content": f"{instruction}\n\nTeks:\n{last_assistant_reply}"}
-                ]
+                    {
+                        "role": "user",
+                        "content": f"{instruction}\n\nTeks:\n{last_assistant_reply}",
+                    },
+                ],
             )
             transformed_reply = response.choices[0].message.content.strip()
         except Exception as e:
-            return jsonify({"error": f"Gagal memproses permintaan transformasi bahasa: {str(e)}"}), 500
+            return (
+                jsonify(
+                    {
+                        "error": f"Gagal memproses permintaan transformasi bahasa: {str(e)}"
+                    }
+                ),
+                500,
+            )
 
         return jsonify({"jawaban": transformed_reply, "sumber": []})
 
@@ -268,7 +423,9 @@ def chat():
     if bahasa_dominan == "en":
         bahasa_instruction = "Respond entirely in English. Do not switch languages."
     else:
-        bahasa_instruction = "Jawab seluruhnya dalam Bahasa Indonesia. Jangan beralih bahasa."
+        bahasa_instruction = (
+            "Jawab seluruhnya dalam Bahasa Indonesia. Jangan beralih bahasa."
+        )
 
     # 1. RETRIEVAL: gabungkan pesan user terakhir (kalau ada) dengan pesan
     #    sekarang, supaya pertanyaan lanjutan ("kenapa harus itu?") tetap
@@ -281,10 +438,13 @@ def chat():
 
     query_untuk_retrieval = (
         f"{pesan_user_sebelumnya} {user_message}".strip()
-        if pesan_user_sebelumnya else user_message
+        if pesan_user_sebelumnya
+        else user_message
     )
 
-    kategori_filter = deteksi_kategori(user_message) or deteksi_kategori(query_untuk_retrieval)
+    kategori_filter = deteksi_kategori(user_message) or deteksi_kategori(
+        query_untuk_retrieval
+    )
     query_kwargs = {"query_texts": [query_untuk_retrieval], "n_results": 7}
     if kategori_filter:
         query_kwargs["where"] = {"source": {"$in": kategori_filter}}
@@ -295,8 +455,7 @@ def chat():
 
     # 2. Susun context dari hasil retrieval
     context_text = "\n\n".join(
-        f"[{s['place_name']}] {doc}"
-        for doc, s in zip(potongan_relevan, sumber)
+        f"[{s['place_name']}] {doc}" for doc, s in zip(potongan_relevan, sumber)
     )
 
     # 3. GENERATION: kirim ke Groq API dengan context + riwayat percakapan
@@ -305,27 +464,23 @@ def chat():
     for turn in history[-2:]:
         role = "assistant" if turn.get("role") == "assistant" else "user"
         messages_groq.append({"role": role, "content": turn.get("content", "")})
-    messages_groq.append({
-        "role": "user",
-        "content": f"<context>\n{context_text}\n</context>\n\nBahasa jawaban: {bahasa_instruction}\n\nPertanyaan: {user_message}"
-    })
+    messages_groq.append(
+        {
+            "role": "user",
+            "content": f"<context>\n{context_text}\n</context>\n\nBahasa jawaban: {bahasa_instruction}\n\nPertanyaan: {user_message}",
+        }
+    )
 
     try:
         response = groq_client.chat.completions.create(
-            model=GROQ_MODEL,
-            max_tokens=1024,
-            temperature=0.3,
-            messages=messages_groq
+            model=GROQ_MODEL, max_tokens=1024, temperature=0.3, messages=messages_groq
         )
         jawaban = response.choices[0].message.content
     except Exception as e:
         return jsonify({"error": f"Gagal memanggil LLM: {str(e)}"}), 500
 
     # 4. Kembalikan jawaban + sumber (transparansi -- bagus untuk etika/Responsible AI)
-    return jsonify({
-        "jawaban": jawaban,
-        "sumber": [s["place_name"] for s in sumber]
-    })
+    return jsonify({"jawaban": jawaban, "sumber": [s["place_name"] for s in sumber]})
 
 
 ## ============================================================
@@ -381,6 +536,7 @@ WAJIB jawab HANYA dalam format JSON valid, tanpa teks lain di luar JSON, dengan 
 }
 """
 
+
 def bangun_context_trip(minat_list, budget, durasi):
     """Ambil data relevan dari tiap kategori untuk bahan itinerary."""
     minat_query = " ".join(minat_list) if minat_list else "wisata populer"
@@ -389,35 +545,35 @@ def bangun_context_trip(minat_list, budget, durasi):
     hasil_wisata = collection.query(
         query_texts=[f"wisata {minat_query}"],
         n_results=min(6 + durasi * 2, 15),
-        where={"source": "wisata-metadata"}
+        where={"source": "wisata-metadata"},
     )
     bagian["wisata"] = hasil_wisata["documents"][0]
 
     hasil_kuliner = collection.query(
         query_texts=[f"kuliner {minat_query}"],
         n_results=6,
-        where={"source": {"$in": ["resto-metadata", "kuliner"]}}
+        where={"source": {"$in": ["resto-metadata", "kuliner"]}},
     )
     bagian["kuliner"] = hasil_kuliner["documents"][0]
 
     hasil_hotel = collection.query(
         query_texts=[f"penginapan budget {budget}"],
         n_results=3,
-        where={"source": "hotel-metadata"}
+        where={"source": "hotel-metadata"},
     )
     bagian["hotel"] = hasil_hotel["documents"][0]
 
     hasil_transport = collection.query(
         query_texts=["transportasi menuju Danau Toba"],
         n_results=3,
-        where={"source": "transportasi"}
+        where={"source": "transportasi"},
     )
     bagian["transportasi"] = hasil_transport["documents"][0]
 
     hasil_budaya = collection.query(
         query_texts=["budaya Batak sejarah tradisi"],
         n_results=2,
-        where={"source": "Artikel Danau Toba"}
+        where={"source": "Artikel Danau Toba"},
     )
     bagian["budaya"] = hasil_budaya["documents"][0]
 
@@ -489,11 +645,13 @@ def trip_chat():
         role = "assistant" if turn.get("role") == "assistant" else "user"
         messages_groq.append({"role": role, "content": turn.get("content", "")})
 
-    messages_groq.append({
-        "role": "user",
-        "content": f"slot_diketahui saat ini: {json.dumps(known_slots, ensure_ascii=False)}\n\n"
-                   f"Pesan user: {user_message}"
-    })
+    messages_groq.append(
+        {
+            "role": "user",
+            "content": f"slot_diketahui saat ini: {json.dumps(known_slots, ensure_ascii=False)}\n\n"
+            f"Pesan user: {user_message}",
+        }
+    )
 
     try:
         response = groq_client.chat.completions.create(
@@ -501,7 +659,7 @@ def trip_chat():
             max_tokens=700,
             temperature=0.5,
             response_format={"type": "json_object"},
-            messages=messages_groq
+            messages=messages_groq,
         )
         result = json.loads(response.choices[0].message.content)
     except Exception as e:
@@ -544,8 +702,8 @@ Susun itinerary sesuai format JSON yang diminta."""
             response_format={"type": "json_object"},
             messages=[
                 {"role": "system", "content": TRIP_SYSTEM_PROMPT},
-                {"role": "user", "content": prompt_user}
-            ]
+                {"role": "user", "content": prompt_user},
+            ],
         )
         raw = response.choices[0].message.content
         itinerary = json.loads(raw)
